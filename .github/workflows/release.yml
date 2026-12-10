@@ -108,7 +108,7 @@ jobs:
           test -s "release/windows-x86_64.zip/CuteLingoExpress-${VERSION}-windows-x86_64.zip"
 
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.0.5
         with:
           name: CuteLingoExpress ${{ needs.version.outputs.number }}
           body_path: CHANGELOG.md
