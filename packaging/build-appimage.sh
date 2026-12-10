@@ -11,7 +11,7 @@ appdir="${work_dir}/CuteLingoExpress.AppDir"
 mkdir -p "${appdir}/usr/lib/cutelingoexpress"
 cp -a "${bundle_dir}/." "${appdir}/usr/lib/cutelingoexpress/"
 cp "${repo_dir}/LICENSE" "${appdir}/LICENSE"
-cp "${repo_dir}/media/logo.png" "${appdir}/cutelingoexpress.png"
+cp "${repo_dir}/docs/media/logo.png" "${appdir}/cutelingoexpress.png"
 
 cat > "${appdir}/AppRun" <<'APPRUN'
 #!/bin/sh

@@ -26,12 +26,12 @@ review, whose claim that the repository had no CI was incorrect.
 - TS line endings and missing final newlines are retained; unchanged catalogs are
   not rewritten.
 
-Regression cases live in [test_regressions.py](test_regressions.py), alongside the
-existing [TS tests](test_auto_trans.py) and [YAML tests](test_auto_trans_yaml.py).
-The [local pipeline](localPipeline.sh) runs lint, tests, coverage, package builds,
+Regression cases live in [test_regressions.py](../test_regressions.py), alongside the
+existing [TS tests](../test_auto_trans.py) and [YAML tests](../test_auto_trans_yaml.py).
+The [local pipeline](../localPipeline.sh) runs lint, tests, coverage, package builds,
 wheel installation, and import checks. GitHub also has a
-[validation workflow](.github/workflows/local-pipeline.yml) and a
-[release workflow](.github/workflows/release.yml).
+[validation workflow](../.github/workflows/local-pipeline.yml) and a
+[release workflow](../.github/workflows/release.yml).
 
 ## Remaining product limitations
 

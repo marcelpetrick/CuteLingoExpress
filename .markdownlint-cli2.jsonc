@@ -1,0 +1,7 @@
+{
+  // Prose uses one line per paragraph; hard wrapping is not enforced.
+  "config": {
+    "MD013": false
+  },
+  "ignores": [".venv/**", "htmlcov/**", "dist/**"]
+}

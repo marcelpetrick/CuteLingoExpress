@@ -20,46 +20,55 @@ As an optional side feature, the same application can translate string values in
 
 **License: GPL-3.0-only, as declared in the package metadata. See [`LICENSE`](LICENSE).**
 
-![](media/logo.png)  
-The logo consists of a cute (Qt..) snake (Python) circling a upper-case TS (symbolising the tanslation files).
+![CuteLingoExpress logo: a snake circling the letters TS](docs/media/logo.png)
+
+The logo consists of a cute (Qt..) snake (Python) circling an upper-case TS (symbolising the translation files).
 
 ## Motivation
+
 Internationalization plays a crucial role in developing successful applications, as not all customers are comfortable with English. Qt provides a comprehensive ecosystem for handling internationalization, including language support in C++/Qt and tools such as `lupdate`, `lrelease` and `Linguist`. One thing that was missing was a quick way to automatically generate translations and review them in the context of an app's layouts. CuteLingoExpress fills that gap by automating the translation process and giving developers a convenient way to assess layout compatibility.
 
-# Usage
+## Usage
 
-## Setup
+### Setup
+
 The [latest GitHub release](https://github.com/marcelpetrick/CuteLingoExpress/releases/latest) provides standalone x86-64 downloads with Qt TS and LVGL YAML support. On Linux, mark the AppImage executable and run it from a terminal. On Windows, extract the entire ZIP and run `cutelingoexpress.exe` from its extracted folder.
 
-### Python installation
+#### Python installation
 
 The project requires Python 3.12 or newer. Dependencies are pinned in [`pyproject.toml`](pyproject.toml), including `translators==6.0.4`; there are no `requirements.txt` files.
 
 For local development of the core Qt TS workflow, create the virtual environment and install the package with development dependencies:
+
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
 ```
 
 To enable the optional LVGL YAML mode in the same environment, install the `yaml` extra:
+
 ```sh
 .venv/bin/python -m pip install -e ".[yaml]"
 ```
 
 Contributors running the complete test and quality pipeline should install both extras:
+
 ```sh
 .venv/bin/python -m pip install -e ".[dev,yaml]"
 ```
 
 For normal local use without development tools, install the package into your active environment:
+
 ```sh
 python -m pip install .
 ```
 
-## Qt TS invocation
-CuteLingoExpress accepts the path to the `.ts` file and, optionally, the source and target language codes. Explicit language arguments take precedence, but a target that conflicts with the catalog’s `language` metadata is rejected to prevent mixed-language output. When omitted, it reads `sourcelanguage` and `language` from the Qt TS root element, then tries filename suffixes such as `_en_de.ts` for a source-target pair or `_de.ts` and `_zh_CN.ts` for a target. If no source language is declared, Google and Bing detect it automatically. For more information about supported language codes, refer to the `translators` documentation at https://pypi.org/project/translators/. Translation requests with an explicit or inferred source use the full `google -> bing -> myMemory` fallback chain; automatically detected sources use `google -> bing`. Every backend has a per-request timeout.
+### Qt TS invocation
+
+CuteLingoExpress accepts the path to the `.ts` file and, optionally, the source and target language codes. Explicit language arguments take precedence, but a target that conflicts with the catalog’s `language` metadata is rejected to prevent mixed-language output. When omitted, it reads `sourcelanguage` and `language` from the Qt TS root element, then tries filename suffixes such as `_en_de.ts` for a source-target pair or `_de.ts` and `_zh_CN.ts` for a target. If no source language is declared, Google and Bing detect it automatically. For more information about supported language codes, refer to the [`translators` documentation](https://pypi.org/project/translators/). Translation requests with an explicit or inferred source use the full `google -> bing -> myMemory` fallback chain; automatically detected sources use `google -> bing`. Every backend has a per-request timeout.
 
 After setup or a successful local pipeline run, use the installed command from `.venv`:
+
 ```shell
 .venv/bin/cutelingoexpress testing/keepassxc_de.ts
 .venv/bin/cutelingoexpress testing/numerus.ts en de
@@ -68,13 +77,15 @@ After setup or a successful local pipeline run, use the installed command from `
 ```
 
 Running the source file directly still works when you are in the repository:
+
 ```shell
 .venv/bin/python auto_trans.py testing/helloworld.ts en de
 ```
 
-## Optional LVGL YAML invocation
+### Optional LVGL YAML invocation
 
 Invoke the side feature explicitly with `--lvgl-yaml`, followed by the YAML file and source and target language codes:
+
 ```shell
 .venv/bin/cutelingoexpress --lvgl-yaml testing/lvgl/Template-en_US.yaml en de
 ```
@@ -84,10 +95,12 @@ The source file is never modified. A sibling output is written with the target l
 Only YAML values are translated. Mapping keys, nesting, comments, scalar quote and block styles, anchors, lists, numbers, booleans, and null values are preserved through `ruamel.yaml` round-trip processing. Translation calls use the same timeout and backend fallback behavior as Qt TS translation. If an anchored string is shared by a key and values, the key keeps its original anchor and the translated values share a new, uniquely named anchor.
 
 ## Versioning
-CuteLingoExpress follows Semantic Versioning (`MAJOR.MINOR.PATCH`).  
-Current application version is v0.4.1. GitHub Releases publishes each tagged version.
+
+CuteLingoExpress follows Semantic Versioning (`MAJOR.MINOR.PATCH`).
+The current version is defined in [`version.py`](version.py); GitHub Releases publishes each tagged version.
 
 The version is actively used across the lifecycle:
+
 * The single source of truth is [`version.py`](version.py).
 * Runtime code imports that version and prints it as the very first console output on startup.
 * Build metadata reads the same value through [`pyproject.toml`](pyproject.toml), so packaging and runtime stay aligned.
@@ -106,6 +119,7 @@ On x86-64 Linux, install the Qt Linguist tools pinned in [`.qt-version`](.qt-ver
 The pipeline creates or reuses `.venv` with Python 3.12 or newer, installs the project with development and optional YAML dependencies, checks the runtime version, runs Pylint and the offline unit tests with coverage, and compiles the TS fixtures with Qt's `lrelease`. It generates `htmlcov/index.html`, builds source and wheel distributions, installs the freshly built wheel, and verifies the installed package version.
 
 After the pipeline succeeds, the built wheel is installed into `.venv`, so real translation work can be started with:
+
 ```sh
 .venv/bin/cutelingoexpress path/to/file.ts source_lang target_lang
 ```
@@ -114,16 +128,20 @@ The pipeline prints a PASS/FAIL summary for each mandatory stage. A failed stage
 returns a nonzero exit status and prevents later packaging stages from running.
 
 ## Handling errors
+
 * Unfinished messages with length variants are rejected before replacement; translate those messages manually. Messages with missing or blank sources are skipped and remain unfinished.
 * The tool uses unofficial web translation backends through `translators`, so backend availability can still change. If one backend fails, CuteLingoExpress automatically tries the next backend in the configured fallback chain.
 * Rate limits and regional backend availability can still affect long runs. If all configured backends fail, the command stops with the collected backend errors.
 * If `--lvgl-yaml` is requested without the optional parser, the command reports the exact `cutelingoexpress[yaml]` installation command. Normal Qt TS translation does not import or require the YAML parser.
 
 ## Checking results
+
 * To assess the translated content, it is recommended to use the diff command from your preferred version-control system. This allows you to compare the changes made in the `.ts` file and verify the accuracy of the translations.
-![](media/comparison_cn.png)  
+
+![Diff of a Qt TS file translated to Chinese](docs/media/comparison_cn.png)
 
 ### Additional Features
+
 * CuteLingoExpress preserves Qt TS numerus form slots while filling unfinished plural translations, so language-specific plural form counts remain intact.
 * Optional LVGL YAML translation writes a separate target file and round-trips comments and scalar styles without translating schema keys.
 * During development, a key goal was to preserve the original file structure to minimize the differences when comparing versions. This approach ensures that the changes made during translation are easily identifiable.
@@ -160,9 +178,11 @@ CLI logs remain in `/tmp/cle-live-validation`; set
 rate limits can affect these live checks, and translation wording still needs
 human review.
 
-# Naming?
+## Naming
+
 * The name "CuteLingoExpress" combines elements from different aspects of the tool to convey its purpose and characteristics. It blends "cute" from Qt, "lingo" representing the language translation aspect, and "express" to emphasize the tool's speed and efficiency in translating Qt content. This name reflects the tool's goal of delivering delightful and rapid translations while capturing the essence of the Qt framework.
 * The development of CuteLingoExpress involved applying design-thinking methods and using GPT to refine the translation workflow and overall user experience.
 
 ## License
+
 CuteLingoExpress is licensed under the GNU General Public License v3.0 only (`GPL-3.0-only`). See [`LICENSE`](LICENSE).
