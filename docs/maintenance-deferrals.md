@@ -8,7 +8,7 @@ maintenance cycle and closed only after verified remediation.
 
 | Field | Value |
 | --- | --- |
-| Status | Open, awaiting stakeholder decision |
+| Status | Approved residual risk for 0.4.8 by the maintainer on 2026-12-10; recheck next cycle |
 | Recorded | 2026-12-10 (release 0.4.x maintenance) |
 | Next review | Next maintenance cycle, or when `translators`, `ai-cloudscraper`, or `js2py` release a new version |
 | Affected dependency | `js2py==0.74` (latest release on PyPI) |
@@ -48,7 +48,7 @@ maintenance cycle and closed only after verified remediation.
 
 | Field | Value |
 | --- | --- |
-| Status | Open, awaiting stakeholder decision |
+| Status | Approved residual risk for 0.4.8 by the maintainer on 2026-12-10; recheck next cycle |
 | Recorded | 2026-12-10 |
 | Next review | Next maintenance cycle, or when an affected upstream releases a fix |
 | Severity | Low: diagnostics only, with no functional impact on the release assets |
