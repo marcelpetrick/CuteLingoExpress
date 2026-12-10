@@ -5,7 +5,7 @@ This module is intentionally dependency-free so build tooling and runtime code
 can use the same version value without importing the translator stack.
 """
 
-VERSION = "0.4.4"
+VERSION = "0.4.5"
 
 
 def get_version() -> str:
