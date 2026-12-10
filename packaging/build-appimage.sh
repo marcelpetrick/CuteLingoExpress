@@ -20,7 +20,7 @@ exec "${appdir}/usr/lib/cutelingoexpress/cutelingoexpress" "$@"
 APPRUN
 chmod +x "${appdir}/AppRun"
 
-cat > "${appdir}/cutelingoexpress.desktop" <<'DESKTOP'
+cat > "${appdir}/io.github.marcelpetrick.cutelingoexpress.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
 Name=CuteLingoExpress
@@ -29,6 +29,9 @@ Icon=cutelingoexpress
 Terminal=true
 Categories=Development;
 DESKTOP
+mkdir -p "${appdir}/usr/share/applications" "${appdir}/usr/share/metainfo"
+cp "${appdir}/io.github.marcelpetrick.cutelingoexpress.desktop" "${appdir}/usr/share/applications/"
+cp "${repo_dir}/packaging/io.github.marcelpetrick.cutelingoexpress.appdata.xml" "${appdir}/usr/share/metainfo/"
 
 tool_version=1.9.1
 runtime_version=20251108

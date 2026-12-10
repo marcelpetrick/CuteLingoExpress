@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="console-application">
+  <id>io.github.marcelpetrick.cutelingoexpress</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>CuteLingoExpress</name>
+  <summary>Machine-translate Qt TS files for layout review</summary>
+  <description>
+    <p>
+      CuteLingoExpress fills unfinished translations in Qt TS files with
+      machine translations while preserving the file structure, so translated
+      layouts can be reviewed before native speakers check the wording.
+      It can also translate string values in LVGL-style YAML files.
+    </p>
+  </description>
+  <developer id="io.github.marcelpetrick">
+    <name>Marcel Petrick</name>
+  </developer>
+  <url type="homepage">https://github.com/marcelpetrick/CuteLingoExpress</url>
+  <url type="bugtracker">https://github.com/marcelpetrick/CuteLingoExpress/issues</url>
+  <launchable type="desktop-id">io.github.marcelpetrick.cutelingoexpress.desktop</launchable>
+  <provides>
+    <binary>cutelingoexpress</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>

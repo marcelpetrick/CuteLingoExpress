@@ -54,6 +54,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install the AppStream validator
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y appstream
+
       - name: Build the standalone CLI
         run: |
           python -m pip install ".[bundle,yaml]"
