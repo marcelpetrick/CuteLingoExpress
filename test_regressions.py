@@ -94,6 +94,17 @@ class CatalogLanguageTests(unittest.TestCase):
                 auto_trans.transform_ts_file(path, 'en', 'cn')
             self.assertIn('你好', path.read_text(encoding='utf-8'))
 
+    def test_catalog_without_language_accepts_any_target(self):
+        """Without declared metadata there is nothing to conflict with."""
+        content = TS_SAMPLE.replace(' language="de_DE"', '')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'app.ts'
+            path.write_text(content, encoding='utf-8')
+            with patch('auto_trans.translate_string', return_value='Bonjour') as translator:
+                auto_trans.transform_ts_file(path, 'en', 'fr')
+            translator.assert_called_once_with('Hello', 'en', 'fr')
+            self.assertIn('<translation>Bonjour</translation>', path.read_text(encoding='utf-8'))
+
 
 class PipelineImportTests(unittest.TestCase):
     """Exercise the real shell import-check function and its exit status."""
@@ -140,6 +151,13 @@ class XmlPositionTests(unittest.TestCase):
                 if 'old example' in content:
                     self.assertIn('<translation type="unfinished">old</translation>', result)
                     self.assertIn('<!-- <message><source>fake</source></message> -->', result)
+
+    def test_character_data_without_open_element_is_ignored(self):
+        """Stray parser text events outside the root element cannot corrupt it."""
+        xml = auto_trans.PositionedXml('<TS>text</TS>')
+        getattr(xml, '_text')('outside')
+        self.assertEqual(xml.root.element.text, 'text')
+        self.assertIsNone(xml.root.element.tail)
 
 
 class PluralSlotTests(unittest.TestCase):
@@ -189,6 +207,18 @@ class SourceContentTests(unittest.TestCase):
                 self.assertEqual(summary['skipped_count'], 1)
                 self.assertEqual(summary['translated_count'], 0)
                 self.assertEqual(path.read_text(encoding='utf-8'), content)
+
+    def test_unsupported_source_markup_is_rejected_before_translation(self):
+        """Only Qt byte elements are valid inside a source; others abort unchanged."""
+        content = TS_SAMPLE.replace('Hello', 'Hello <b>bold</b>')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'app_de.ts'
+            path.write_text(content, encoding='utf-8')
+            with patch('auto_trans.translate_string') as translator:
+                with self.assertRaisesRegex(ValueError, 'Unsupported source element: b'):
+                    auto_trans.transform_ts_file(path, 'en', 'de')
+                translator.assert_not_called()
+            self.assertEqual(path.read_text(encoding='utf-8'), content)
 
 
 class LengthVariantTests(unittest.TestCase):
@@ -289,6 +319,31 @@ class YamlKeyAnchorTests(unittest.TestCase):
         self.assertEqual(parsed['other'], 'X:Hello')
         self.assertIs(parsed['other'], parsed['again'])
         self.assertEqual(output.getvalue().count('&label '), 1)
+
+    def test_untranslated_key_alias_keeps_original_node(self):
+        """An unchanged translation keeps the shared key node and its single anchor."""
+        parser = auto_trans_yaml.create_yaml_parser()
+        content = '&label Hello: value\nother: *label\n'
+        data = parser.load(content)
+        auto_trans_yaml.translate_yaml_node(data, 'en', 'de', lambda text, *_: text)
+        output = io.StringIO()
+        parser.dump(data, output)
+        self.assertEqual(output.getvalue(), content)
+        self.assertNotIn('_translated', output.getvalue())
+
+    def test_key_without_anchor_gets_no_new_anchor(self):
+        """Translated copies of unanchored key scalars are returned unanchored."""
+        from ruamel.yaml.scalarstring import (  # pylint: disable=import-outside-toplevel
+            DoubleQuotedScalarString,
+        )
+        context = auto_trans_yaml.TranslationContext()
+        key = DoubleQuotedScalarString('Hello')
+        context.key_ids.add(id(key))
+        translated = DoubleQuotedScalarString('Hallo')
+        result = context.split_key_anchor(key, translated)
+        self.assertIs(result, translated)
+        self.assertIsNone(result.anchor.value)
+        self.assertEqual(context.anchors, set())
 
 
 class CliExitStatusTests(unittest.TestCase):
