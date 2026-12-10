@@ -1,7 +1,9 @@
 # Changelog
 
-## 0.4.1
+## 0.4.8
 
-- Publish x86-64 Linux AppImage and Windows ZIP downloads alongside the Python wheel and source distribution.
-- Validate Qt TS fixtures with the public Qt 6.12.1 Linux Linguist tools in the local, CI, and release pipelines.
-- Update the pinned setuptools, coverage, Pylint, and GitHub Actions versions.
+- Enforce at least 99% line and 99% branch coverage, checked separately, in the local and GitHub pipelines; the offline suite now reaches 100% of both.
+- Publish measured line and branch coverage badges from CI.
+- Ship AppStream metadata in the Linux AppImage and validate it during the release build.
+- Move supporting documentation and images to `docs/`, fix Markdown lint findings, and record residual third-party findings in `docs/maintenance-deferrals.md`.
+- Update the pinned coverage, Pylint, and `softprops/action-gh-release` versions.
