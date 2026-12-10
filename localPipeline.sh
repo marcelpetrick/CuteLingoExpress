@@ -40,7 +40,8 @@ Local project pipeline:
   3. Install the project with development and optional YAML dependencies
   4. Verify the installed runtime command
   5. Run Pylint static analysis
-  6. Run unittest with coverage and generate htmlcov/index.html
+  6. Run unittest with coverage, generate htmlcov/index.html, and require
+     at least 99% line and 99% branch coverage
   7. Compile TS fixtures with the pinned Qt Linguist tools
   8. Remove stale package build artifacts
   9. Build source and wheel distributions
@@ -104,7 +105,7 @@ extract_test_details() {
     local coverage_line
 
     result_line="$(grep -E "Ran [0-9]+ tests? in " "${log_path}" | tail -n 1 || true)"
-    coverage_line="$(grep -E "^TOTAL[[:space:]]+" "${log_path}" | tail -n 1 || true)"
+    coverage_line="$(grep -E "^(Line|Branch) coverage: " "${log_path}" | cut -d' ' -f1,3 | paste -sd ' ' - || true)"
 
     if [[ -n "${result_line}" && -n "${coverage_line}" ]]; then
         printf '%s; %s\n' "${result_line}" "${coverage_line}"
@@ -145,7 +146,7 @@ parse_arguments() {
     for argument in "$@"; do
         case "${argument}" in
             --noRun)
-                warn "--noRun accepted; this project has no launch stage."
+                log "--noRun accepted; this project has no launch stage."
                 ;;
             --help|-h)
                 print_usage
@@ -199,7 +200,8 @@ run_pylint() {
     local log_path="${PIPELINE_LOG_DIR}/pylint.log"
 
     if run_with_log "${log_path}" "${PYTHON}" -m pylint \
-        auto_trans.py auto_trans_yaml.py test_auto_trans.py test_auto_trans_yaml.py test_regressions.py test_live_translation.py ts_xml.py version.py packaging/smoke_bundle.py; then
+        auto_trans.py auto_trans_yaml.py test_auto_trans.py test_auto_trans_yaml.py test_regressions.py test_live_translation.py test_coverage_gate.py ts_xml.py version.py \
+        packaging/smoke_bundle.py packaging/coverage_gate.py; then
         PYLINT_DETAILS="$(extract_pylint_details "${log_path}")"
         return 0
     fi
@@ -217,8 +219,13 @@ run_tests_with_coverage() {
         local report_status="${PIPESTATUS[0]}"
         "${PYTHON}" -m coverage html 2>&1 | tee -a "${log_path}"
         local html_status="${PIPESTATUS[0]}"
+        "${PYTHON}" -m coverage json -q -o "${PIPELINE_LOG_DIR}/coverage.json"
+        local json_status=$?
+        "${PYTHON}" "${ROOT_DIR}/packaging/coverage_gate.py" "${PIPELINE_LOG_DIR}/coverage.json" \
+            --min-line 99 --min-branch 99 --badge-dir "${ROOT_DIR}/htmlcov/badges" 2>&1 | tee -a "${log_path}"
+        local gate_status="${PIPESTATUS[0]}"
         TESTS_DETAILS="$(extract_test_details "${log_path}")"
-        [[ "${report_status}" -eq 0 && "${html_status}" -eq 0 ]]
+        [[ "${report_status}" -eq 0 && "${html_status}" -eq 0 && "${json_status}" -eq 0 && "${gate_status}" -eq 0 ]]
         return
     fi
 
