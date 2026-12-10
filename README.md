@@ -7,7 +7,8 @@
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776ab.svg)](https://www.python.org/)
 [![Qt TS](https://img.shields.io/badge/Qt-TS%20translation-41cd52.svg)](#qt-ts-invocation)
 [![LVGL YAML](https://img.shields.io/badge/LVGL-YAML%20translation-orange.svg)](#optional-lvgl-yaml-invocation)
-[![Coverage: 98.58%](https://img.shields.io/badge/coverage-98.58%25-brightgreen.svg)](#software-quality)
+[![Line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmarcelpetrick%2FCuteLingoExpress%2Fbadges%2Fline-coverage.json)](https://github.com/marcelpetrick/CuteLingoExpress/actions/workflows/coverage-badges.yml)
+[![Branch coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmarcelpetrick%2FCuteLingoExpress%2Fbadges%2Fbranch-coverage.json)](https://github.com/marcelpetrick/CuteLingoExpress/actions/workflows/coverage-badges.yml)
 [![Pylint: 10/10](https://img.shields.io/badge/Pylint-10%2F10-brightgreen.svg)](#software-quality)
 
 CuteLingoExpress is primarily a tool for translating Qt `.ts` files during internationalization work. It automates the translation process by letting you specify the source and target language and quickly preview how translated layouts will look. This is useful for checking whether an app's interface works well in another language before involving native speakers for final review.
@@ -116,7 +117,7 @@ On x86-64 Linux, install the Qt Linguist tools pinned in [`.qt-version`](.qt-ver
 ./localPipeline.sh --noRun
 ```
 
-The pipeline creates or reuses `.venv` with Python 3.12 or newer, installs the project with development and optional YAML dependencies, checks the runtime version, runs Pylint and the offline unit tests with coverage, and compiles the TS fixtures with Qt's `lrelease`. It generates `htmlcov/index.html`, builds source and wheel distributions, installs the freshly built wheel, and verifies the installed package version.
+The pipeline creates or reuses `.venv` with Python 3.12 or newer, installs the project with development and optional YAML dependencies, checks the runtime version, runs Pylint and the offline unit tests with coverage, enforces at least 99% line and 99% branch coverage, and compiles the TS fixtures with Qt's `lrelease`. It generates `htmlcov/index.html`, builds source and wheel distributions, installs the freshly built wheel, and verifies the installed package version.
 
 After the pipeline succeeds, the built wheel is installed into `.venv`, so real translation work can be started with:
 
@@ -148,9 +149,16 @@ returns a nonzero exit status and prevents later packaging stages from running.
 
 ## Software quality
 
-The 0.4.0 validation snapshot has 76 passing automated tests, 98.58% combined
-statement and branch coverage, and Pylint 10/10. The coverage and Pylint badges
-show that snapshot; workflow and release badges update from GitHub.
+The offline suite has 91 automated tests and reaches 100% line and 100% branch
+coverage of the shipped modules (`auto_trans`, `auto_trans_yaml`, `ts_xml`,
+`version`), with Pylint 10/10. The pipeline fails if line or branch coverage
+drops below 99% or if Pylint reports any message. After each successful push
+to `master`, the Coverage Badges workflow publishes the measured values to the
+`badges` branch, and the line and branch coverage badges read them from there.
+
+Residual dependency findings and third-party build warnings that cannot be
+fixed in this repository are tracked in
+[`docs/maintenance-deferrals.md`](docs/maintenance-deferrals.md).
 
 Run the complete gate with `./localPipeline.sh`. To run individual checks:
 
@@ -159,6 +167,8 @@ Run the complete gate with `./localPipeline.sh`. To run individual checks:
 .venv/bin/python -m coverage run -m unittest
 .venv/bin/python -m coverage report -m
 .venv/bin/python -m coverage html
+.venv/bin/python -m coverage json -o coverage.json
+.venv/bin/python packaging/coverage_gate.py coverage.json --min-line 99 --min-branch 99
 ```
 
 The default suite skips four opt-in tests that contact real translation services.
